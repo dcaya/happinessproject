@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Happiness Project</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --card: #ffffff;
+      --text: #2f3b35;
+      --muted: #6b766f;
+      --accent: #5f8a6e;
+      --border: #e2ddd3;
+      --placeholder: #ece8e0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header { border-bottom: 1px solid var(--border); }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-family: Georgia, serif; font-size: 1.2rem; color: var(--text); text-decoration: none; }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 0.95rem; }
+    nav a:hover { color: var(--accent); }
+
+    /* Intro */
+    .intro { padding: 56px 0 32px; }
+    .intro h1 { font-size: 2.4rem; line-height: 1.2; margin-bottom: 12px; }
+    .intro p { font-size: 1.1rem; color: var(--muted); max-width: 580px; }
+    .intro p + p { margin-top: 10px; }
+
+    /* Happiness / PERMA */
+    .happiness .research-note { max-width: 760px; margin: -8px 0 18px; }
+    .perma {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 18px 0 28px;
+    }
+    .perma li {
+      list-style: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .perma strong { font-weight: 600; }
+    .perma span, .research-credit { color: var(--muted); font-size: 0.95rem; }
+    .subheading { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; font-weight: normal; margin: 8px 0; }
+    .wellbeing-tips { margin: 0 0 20px 20px; max-width: 760px; }
+    .wellbeing-tips li { padding: 3px 0 3px 4px; }
+    .happiness-close { max-width: 760px; margin: 18px 0 12px; }
+    .research-credit a { color: var(--accent); }
+
+    /* Mood cards */
+    .checkin { padding-bottom: 64px; }
+    .checkin h2 { font-size: 1.6rem; margin-bottom: 4px; }
+    .checkin .lead { color: var(--muted); margin-bottom: 16px; }
+
+    .moods {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .mood {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--text);
+      text-align: center;
+      transition: border-color 0.15s;
+    }
+    .mood:hover { border-color: var(--muted); }
+    .mood.active { border-color: var(--accent); }
+    .mood-img {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: var(--placeholder);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+    .mood-img img { width: 100%; height: 100%; object-fit: cover; }
+    .mood-name { font-size: 0.95rem; text-transform: capitalize; }
+
+    /* Result */
+    .result {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .result[hidden] { display: none; }
+    .result-img {
+      height: 140px;
+      background: var(--placeholder);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+    .result-img img { width: 100%; height: 100%; object-fit: contain; }
+    .result-img:has(img), .mood-img:has(img) { background: #fff; }
+    .result-body { padding: 28px; }
+    .result-body h3 { font-size: 1.4rem; margin-bottom: 12px; }
+    .suggestion { font-size: 1.1rem; max-width: 640px; }
+
+    .try { margin-top: 16px; }
+    .try[hidden] { display: none; }
+    .try video { display: block; height: min(360px, 48vh); width: auto; max-width: 100%; border-radius: 10px; background: #000; }
+    .try audio { width: 320px; max-width: 100%; }
+    .media-placeholder {
+      max-width: 640px;
+      aspect-ratio: 16 / 9;
+      background: var(--placeholder);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .nav { display: flex; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    .arrow {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.5rem; line-height: 1;
+      cursor: pointer;
+    }
+    .arrow:hover { opacity: 0.9; }
+    .arrow:disabled { background: var(--border); color: var(--muted); cursor: default; opacity: 1; }
+    .chat-link {
+      margin-left: 8px;
+      background: none; border: 1px solid var(--accent); color: var(--accent);
+      border-radius: 999px; padding: 9px 18px; font: inherit; cursor: pointer;
+    }
+    .chat-link:hover { background: var(--accent); color: #fff; }
+    .end-note[hidden] { display: none; }
+    .end-note { margin-top: 16px; color: var(--muted); }
+
+    /* Resources */
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+    section h2 { font-size: 1.6rem; margin-bottom: 8px; }
+    .lead { color: var(--muted); margin-bottom: 24px; }
+    .resources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .resources li { list-style: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .resources strong { font-weight: 600; }
+    .resources .info { color: var(--muted); font-size: 0.95rem; flex: 1; }
+    .resources a { color: var(--accent); font-size: 0.95rem; }
+    .emergency { color: var(--muted); font-size: 0.95rem; }
+    .emergency strong { color: var(--text); }
+
+    /* Basics */
+    .basics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .basics li { list-style: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .basics strong { font-weight: 600; }
+    .basics span { color: var(--muted); font-size: 0.95rem; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 32px 0 80px; color: var(--muted); font-size: 0.9rem; }
+    footer p + p { margin-top: 8px; }
+
+    @media (max-width: 700px) {
+      nav { display: none; }
+      .intro h1 { font-size: 2rem; }
+      .moods { grid-template-columns: repeat(3, 1fr); }
+      .result-img { height: 110px; }
+      .resources, .basics { grid-template-columns: 1fr; }
+      .perma { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 420px) {
+      .perma { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <a href="#" class="logo">The Happiness Project</a>
+      <nav>
+        <a href="#happiness">Happiness</a>
+        <a href="#checkin">Check in</a>
+        <a href="#resources">Resources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <div class="intro">
+      <h1>Small things that make<br>a day a little better.</h1>
+      <p>College can be exciting, exhausting, lonely, and wonderful, sometimes all in the same afternoon. You don't have to have it all figured out here.</p>
+      <p>This is a quiet place to notice how you're doing and find one small thing to try. No sign-ups, no scores.</p>
+    </div>
+
+    <section id="happiness" class="happiness">
+      <h2>The science of happiness</h2>
+      <p class="lead">Happiness is more than feeling good—it is also about living a meaningful, connected, and fulfilling life.</p>
+      <p class="research-note">
+        Research by Dr. Martin E. P. Seligman, a leading positive psychology researcher
+        at the University of Pennsylvania, describes five elements of well-being known
+        as the <strong>PERMA model</strong>.
+      </p>
+
+      <ul class="perma">
+        <li><strong>Positive Emotion</strong><span>Cultivate gratitude, joy, hope, and optimism.</span></li>
+        <li><strong>Engagement</strong><span>Discover interests and activities that inspire you.</span></li>
+        <li><strong>Relationships</strong><span>Build supportive, meaningful connections.</span></li>
+        <li><strong>Meaning</strong><span>Find purpose through learning, service, and contribution.</span></li>
+        <li><strong>Accomplishment</strong><span>Set goals, recognize progress, and celebrate achievements.</span></li>
+      </ul>
+
+      <h3 class="subheading">Small steps toward greater well-being</h3>
+      <p class="lead">Wellness is part of the college experience. Small, intentional habits can support your physical, emotional, and social health.</p>
+      <ul class="wellbeing-tips">
+        <li>Practice gratitude by identifying three good things each day.</li>
+        <li>Stay connected with friends, family, and supportive classmates.</li>
+        <li>Make time for exercise, relaxation, and activities you enjoy.</li>
+        <li>Set realistic goals and celebrate your progress.</li>
+        <li>Reach out when you need support. Campus counseling, health services, wellness programs, peer support, and student organizations can help.</li>
+      </ul>
+
+      <p class="happiness-close">
+        <strong>You don't have to do it alone.</strong> College brings opportunities,
+        challenges, and personal growth. Taking care of your well-being is an important
+        part of your success. Explore the campus resources below, connect with others,
+        and remember that asking for help is a sign of strength.
+      </p>
+      <p class="research-credit">
+        <strong>Learn more:</strong> Martin E. P. Seligman, <em>Flourish: A Visionary New
+        Understanding of Happiness and Well-being</em> (2011), and the
+        <a href="https://ppc.sas.upenn.edu/" target="_blank" rel="noopener">University of Pennsylvania Positive Psychology Center</a>.
+      </p>
+    </section>
+
+    <div class="checkin" id="checkin">
+      <h2>How are you feeling right now?</h2>
+      <p class="lead">Pick whichever is closest. There are no wrong answers, and you can change your mind.</p>
+      <div class="moods" id="moods"></div>
+
+      <div class="result" id="result" hidden aria-live="polite">
+        <div class="result-img" id="result-img"></div>
+        <div class="result-body">
+          <h3 id="result-title"></h3>
+          <div class="content">
+            <p class="suggestion" id="suggestion"></p>
+
+            <div class="try" id="try" hidden>
+              <div id="try-media"></div>
+            </div>
+          </div>
+
+          <div class="nav">
+            <button class="arrow" id="prev" aria-label="Previous suggestion" title="Previous suggestion">&lsaquo;</button>
+            <button class="arrow" id="next" aria-label="Next suggestion" title="Next suggestion">&rsaquo;</button>
+            <button class="chat-link" id="open-chat">Ask our chatbot</button>
+          </div>
+          <p class="end-note" id="end-note" hidden>You've seen all suggestions for this mood. Pick another mood above, or ask our chatbot.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="basics">
+      <h2>The small stuff counts</h2>
+      <p class="lead">You don't need a full life overhaul. Often the basics, done a little more kindly, shift how a day feels.</p>
+      <ul class="basics">
+        <li><strong>Sleep, when you can</strong><span>Even a steadier wake-up time helps. All-nighters borrow energy from tomorrow, and the interest is steep.</span></li>
+        <li><strong>Eat something real</strong><span>Low blood sugar mimics anxiety and gloom. A snack and a glass of water are a legitimate first step.</span></li>
+        <li><strong>Move for ten minutes</strong><span>A walk between classes counts. Fresh air and daylight do more than they get credit for.</span></li>
+        <li><strong>Text one person</strong><span>"Hey, thinking of you" is enough. Connection doesn't have to be a big conversation.</span></li>
+        <li><strong>Put the phone down</strong><span>Comparing your behind-the-scenes to everyone's highlight reel is a losing game. Try a short break.</span></li>
+        <li><strong>Ask for flexibility</strong><span>Professors, advisors, and deans hear "I'm struggling" more than you'd think, and extensions are often possible.</span></li>
+      </ul>
+    </section>
+
+    <section id="resources">
+      <h2>Need more support?</h2>
+      <p class="lead">Reaching out is a strength, not a failure. Everyone needs backup sometimes, and there are people whose whole job is to be that backup. This site shares everyday wellbeing ideas and is not a replacement for professional help.</p>
+      <ul class="resources">
+        <li>
+          <strong>Mental Health &amp; Wellness Center</strong>
+          <span class="info">Free therapy, support groups and workshops for enrolled students. RSS 258 · 408-864-8868</span>
+          <a href="https://www.deanza.edu/mhwc/" target="_blank" rel="noopener">deanza.edu/mhwc</a>
+        </li>
+        <li>
+          <strong>Uwill</strong>
+          <span class="info">Free online therapy for Foothill-De Anza students, also evenings and weekends.</span>
+          <a href="https://www.deanza.edu/resources/uwill.html" target="_blank" rel="noopener">Learn more</a>
+        </li>
+        <li>
+          <strong>Student Health Services</strong>
+          <span class="info">Nurse practitioner visits and basic care. Campus Center, lower level.</span>
+          <a href="https://www.deanza.edu/healthservices/" target="_blank" rel="noopener">deanza.edu/healthservices</a>
+        </li>
+      </ul>
+      <p class="emergency">In an emergency, call or text <strong>988</strong> (Suicide &amp; Crisis Lifeline) or call <strong>911</strong>.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>The Happiness Project · Team 3 · CIS D007 Intro to AI, De Anza College</p>
+      <p>Have a question? Use the chat in the bottom right corner.</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // CONTENT
+    //   image: picture for the mood, e.g. "images/stressed.jpg" (null = grey placeholder)
+    //   media: optional video/audio, added as one extra suggestion for that mood
+    //          e.g. { type: "video", src: "media/Tired.mp4" }, use type "audio" for mp3
+    // =========================================================
+    const moods = [
+      {
+        name: "stressed",
+        title: "Feeling stressed",
+        image: "images/stressed.jpg",
+        media: { type: "video", src: "media/StressPeace.mp4" },
+        suggestions: [
+          { text: "Name the exact stressor: overwhelm, a deadline, or unclear expectations. Write every task down, circle the single most important one, and work on it for fifteen minutes. Moving worries from your head onto paper shrinks them and restores a sense of control." },
+          { text: "Take a short physical reset. Walk outside, stretch, or do slow breathing for five minutes, exhaling longer than you inhale. Exercise and talking with others are among the coping methods students rate as most effective. Do this between tasks, not instead of them." },
+          { text: "Ask for clarity or flexibility early. Email the professor, supervisor or colleague about extensions, priorities or expectations before the pressure peaks. Predictability and structure ease stress. If stress stays unmanageable, contact campus counseling or your employee assistance program." }
+        ]
+      },
+      {
+        name: "tired",
+        title: "Feeling tired",
+        image: "images/tired.jpg",
+        media: { type: "video", src: "media/TiredRefresh.mp4" },
+        suggestions: [
+          { text: "Work out which kind of tired you are: sleepy, drained or bored. If you're sleepy, protect a consistent bedtime tonight, limit late caffeine, and keep screens out of bed. If you're drained, you need recovery, not more pushing." },
+          { text: "Schedule restoration into the day. Take a ten-minute walk in daylight, drink water, eat a real meal, and do your hardest task when your energy peaks. A short nap of twenty minutes or less can help without wrecking nighttime sleep." },
+          { text: "Cut one nonessential commitment this week and say so plainly: \"I'm at capacity.\" If exhaustion lasts weeks despite rest, or comes with sadness or loss of interest, see a health provider or counselor. Fatigue can signal burnout or depression." }
+        ]
+      },
+      {
+        name: "low",
+        title: "Feeling low",
+        image: "images/low.jpg",
+        media: { type: "video", src: "media/LowUplifted.mp4" },
+        suggestions: [
+          { text: "Treat the feeling kindly and specifically. Say, \"I feel discouraged and lonely,\" rather than \"I'm bad.\" Then do one small, doable action: shower, step outside, or eat something. Low mood shrinks motivation, so begin with tiny steps rather than waiting to feel ready." },
+          { text: "Reach out to one person today, even briefly. Text a friend, join a study session, or chat with a colleague. Low moods push toward withdrawal, which usually deepens them. Spending time with family and friends is rated highly for resilience. You needn't explain everything." },
+          { text: "Use support if the mood lingers beyond about two weeks, or if it includes hopelessness or thoughts of self-harm. Contact campus counseling, your employee assistance program, or your doctor. In the US, call or text 988 anytime. Asking early is a strength." }
+        ]
+      },
+      {
+        name: "okay",
+        title: "Feeling okay",
+        image: "images/okay.jpg",
+        media: { type: "video", src: "media/OkayJoy.mp4" },
+        suggestions: [
+          { text: "Check in with curiosity rather than skipping past it. Ask yourself whether \"okay\" means calm and settled, or numb and guarded. Take two minutes to notice your body, energy and thoughts. That awareness helps you catch drift toward stress or low mood early." },
+          { text: "Use steady days to build your foundation: regular sleep, meals, movement, and time with people you like. These habits buffer you when harder weeks arrive. Prepare ahead by organizing next week's tasks and tidying your space, so future stress meets a ready system." },
+          { text: "Add one small bit of meaning or enjoyment. Learn something just for interest, call a friend, or take a different route outside. \"Okay\" is a good baseline, and a little intentional nourishment can lift it. If \"okay\" feels flat for weeks, mention it to someone." }
+        ]
+      },
+      {
+        name: "good",
+        title: "Feeling good",
+        image: "images/good.jpg",
+        media: { type: "video", src: "media/GoodThrive.mp4" },
+        suggestions: [
+          { text: "Savor it deliberately. Pause for a minute and notice what is going well and why. Share the news with someone or jot it in a journal. Naming specific positive feelings, like gratitude, pride or ease, strengthens them and gives you something to recall later." },
+          { text: "Spend the energy wisely. Tackle a task you've been avoiding, start the big project early, or plan ahead for busier weeks. Avoid overcommitting just because you feel capable now. Good days are best used to build momentum while keeping your usual sleep and breaks." },
+          { text: "Pass it on. Check on a classmate or colleague, thank a mentor, or offer help with notes, a project or a meeting. Faculty and staff who build relationships and show empathy make others feel more at ease. Connection also reinforces your own wellbeing." }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // LOGIC
+    // =========================================================
+    const moodsEl   = document.getElementById("moods");
+    const resultEl  = document.getElementById("result");
+    const imgEl     = document.getElementById("result-img");
+    const titleEl   = document.getElementById("result-title");
+    const textEl    = document.getElementById("suggestion");
+    const tryEl     = document.getElementById("try");
+    const mediaEl   = document.getElementById("try-media");
+    const nextBtn   = document.getElementById("next");
+    const prevBtn   = document.getElementById("prev");
+    const chatBtn   = document.getElementById("open-chat");
+    const endNote   = document.getElementById("end-note");
+
+    let currentMood = null;
+    let items = [];    // the current mood's suggestions (+ its clip as one extra item)
+    let order = [];    // shuffled indexes of the current mood's suggestions
+    let position = 0;  // where we are in that order
+
+    function shuffle(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function imageOrPlaceholder(src, label) {
+      return src ? `<img src="${src}" alt="${label}">` : `[${label}]`;
+    }
+
+    // Build the 5 mood cards
+    moods.forEach(mood => {
+      const btn = document.createElement("button");
+      btn.className = "mood";
+      btn.innerHTML = `
+        <div class="mood-img">${imageOrPlaceholder(mood.image, "Image: " + mood.name)}</div>
+        <div class="mood-name">${mood.name}</div>`;
+      btn.addEventListener("click", () => selectMood(mood, btn));
+      moodsEl.appendChild(btn);
+    });
+
+    function selectMood(mood, btn) {
+      document.querySelectorAll(".mood").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      currentMood = mood;
+      items = mood.suggestions.slice();
+      if (mood.media) {
+        items.push({ text: "Take a short pause and watch this clip.", media: mood.media });
+      }
+      order = shuffle(items.map((_, i) => i));
+      position = 0;
+
+      imgEl.innerHTML = imageOrPlaceholder(mood.image, "Image: " + mood.name);
+      titleEl.textContent = mood.title;
+      resultEl.hidden = false;
+      showSuggestion();
+      resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function showSuggestion() {
+      const s = items[order[position]];
+      textEl.textContent = s.text;
+
+      const media = s.media;
+      if (media) {
+        tryEl.hidden = false;
+        if (!media.src) {
+          mediaEl.innerHTML = `<div class="media-placeholder">[Clip]</div>`;
+        } else if (media.type === "audio") {
+          mediaEl.innerHTML = `<audio controls src="${media.src}"></audio>`;
+        } else {
+          mediaEl.innerHTML = `<video controls playsinline preload="metadata" src="${media.src}"></video>`;
+        }
+      } else {
+        tryEl.hidden = true;
+        mediaEl.innerHTML = "";
+      }
+
+      const isLast = position >= order.length - 1;
+      nextBtn.disabled = isLast;
+      prevBtn.disabled = position === 0;
+      endNote.hidden = !isLast;
+    }
+
+    // Go through all suggestions without repeats; after the last one, show a note instead of the button
+    nextBtn.addEventListener("click", () => {
+      if (position < order.length - 1) { position++; showSuggestion(); }
+    });
+    prevBtn.addEventListener("click", () => {
+      if (position > 0) { position--; showSuggestion(); }
+    });
+
+    // Opens the Voiceflow chat widget (bottom right)
+    chatBtn.addEventListener("click", () => {
+      if (window.voiceflow && window.voiceflow.chat) window.voiceflow.chat.open();
+    });
+  </script>
+
+  <!-- Voiceflow chatbot -->
+  <script type="text/javascript">
+    (function(d, t) {
+      var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+      v.onload = function() {
+        window.voiceflow.chat.load({
+          verify: { projectID: '6b10c654fa8c4a13c09e8d2c' },
+          url: 'https://general-runtime.voiceflow.com',
+          voice: {
+            url: 'https://runtime-api.voiceflow.com'
+          },
+          environmentID: 'main',
+          versionVariant: 'published'
+        });
+      }
+      v.src = 'https://cdn.voiceflow.com/widget-next/bundle.mjs'; v.type = 'text/javascript'; s.parentNode.insertBefore(v, s);
+    })(document, 'script');
+  </script>
+</body>
+</html>
